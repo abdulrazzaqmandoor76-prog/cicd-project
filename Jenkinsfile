@@ -2,36 +2,11 @@ pipeline {
     agent any
 
     environment {
-        SONAR_HOST_URL = 'http://3.104.78.189:9000'
-        SONAR_PROJECT_KEY = 'my-docker-app'
         DOCKER_IMAGE = 'my-docker-app:v1'
         DOCKER_SERVER = '13.239.120.247'
-        DOCKER_USER = 'ubuntu'
     }
 
     stages {
-        stage('SonarQube Scan') {
-            steps {
-                withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
-                    sh '''
-                        set -e
-                        docker run --rm --network host \
-                          -e SONAR_HOST_URL="${SONAR_HOST_URL}" \
-                          -e SONAR_TOKEN="${SONAR_TOKEN}" \
-                          -e SONAR_SCANNER_OPTS="-Xmx256m" \
-                          -v "${WORKSPACE}:/usr/src" \
-                          sonarsource/sonar-scanner-cli \
-                          -Dsonar.projectKey="${SONAR_PROJECT_KEY}" \
-                          -Dsonar.sources=. \
-                          -Dsonar.exclusions="**/*.js,**/*.jsx,**/*.ts,**/*.tsx,**/*.css,**/*.scss,**/*.html" \
-                          -Dsonar.lang.patterns.js= \
-                          -Dsonar.lang.patterns.ts= \
-                          -Dsonar.lang.patterns.css=
-                    '''
-                }
-            }
-        }
-
         stage('Build Docker Image') {
             steps {
                 sh '''
@@ -56,7 +31,7 @@ pipeline {
 
     post {
         success {
-            echo "Ali-Pipeline succeeded: scanned, built ${DOCKER_IMAGE}, and deployed to ${DOCKER_SERVER}."
+            echo "Ali-Pipeline succeeded: built ${DOCKER_IMAGE} and deployed to ${DOCKER_SERVER}."
         }
         failure {
             echo "Ali-Pipeline failed. Check the stage logs above."
